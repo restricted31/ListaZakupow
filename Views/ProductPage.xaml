@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:ListaZakupow.Views"
+    x:Class="ListaZakupow.Views.ProductPage">
+
+    <Grid
+        RowDefinitions="Auto,Auto,*"
+        Padding="20"
+        RowSpacing="10">
+
+        <ScrollView
+            Grid.Row="0"
+            HeightRequest="250">
+
+            <VerticalStackLayout Spacing="15">
+
+                <VerticalStackLayout Spacing="5">
+
+                    <Label
+                        Text="Nowa kategoria"
+                        FontSize="20" />
+
+                    <Entry
+                        x:Name="CategoryNameEntry"
+                        Placeholder="Nazwa kategorii" />
+
+                    <Button
+                        Text="Dodaj kategorię"
+                        Clicked="AddCategory_Clicked" />
+
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="5">
+
+                    <Label
+                        Text="Nowy produkt"
+                        FontSize="20" />
+
+                    <Entry
+                        x:Name="NameEntry"
+                        Placeholder="Nazwa produktu" />
+
+                    <Entry
+                        x:Name="UnitEntry"
+                        Placeholder="Jednostka" />
+
+                    <Entry
+                        x:Name="QuantityEntry"
+                        Placeholder="Ilość"
+                        Keyboard="Numeric" />
+
+                    <Picker
+                        x:Name="CategoryPicker"
+                        Title="Wybierz kategorię"
+                        ItemsSource="{Binding Categories}"
+                        ItemDisplayBinding="{Binding Name}" />
+
+                    <Picker
+                        x:Name="StorePicker"
+                        Title="Wybierz sklep">
+
+                        <Picker.Items>
+                            <x:String>Biedronka</x:String>
+                            <x:String>Lidl</x:String>
+                            <x:String>Selgros</x:String>
+                        </Picker.Items>
+
+                    </Picker>
+
+                    <Button
+                        Text="Dodaj produkt"
+                        Clicked="Add_Clicked" />
+
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+
+        </ScrollView>
+
+        <VerticalStackLayout
+            Grid.Row="1"
+            Spacing="5">
+
+            <Label
+                Text="Widok listy"
+                FontSize="20" />
+
+            <Picker
+                x:Name="StoreFilterPicker"
+                Title="Wybierz widok"
+                SelectedIndexChanged="StoreFilter_Changed">
+
+                <Picker.Items>
+                    <x:String>Kategorie</x:String>
+                    <x:String>Biedronka</x:String>
+                    <x:String>Lidl</x:String>
+                    <x:String>Selgros</x:String>
+                </Picker.Items>
+
+            </Picker>
+
+        </VerticalStackLayout>
+
+        <CollectionView
+            x:Name="CategoriesCollection"
+            Grid.Row="2"
+            ItemsSource="{Binding Categories}">
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+
+                    <views:CategoryView
+                        ProductChanged="ProductChanged"
+                        ProductDeleted="ProductDeleted" />
+
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
+        <CollectionView
+            x:Name="StoreCollection"
+            Grid.Row="2"
+            ItemsSource="{Binding StoreProducts}"
+            IsVisible="False">
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+
+                    <views:ProductView
+                        ProductChanged="ProductChanged"
+                        ProductDeleted="ProductDeleted" />
+
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
+    </Grid>
+
+</ContentPage>
