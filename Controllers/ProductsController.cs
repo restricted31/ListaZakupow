@@ -1,4 +1,5 @@
-﻿using ListaZakupow.Models;
+﻿
+using ListaZakupow.Models;
 using System.Collections.ObjectModel;
 using System.Text.Json;
 
@@ -6,8 +7,17 @@ namespace ListaZakupow.Controllers
 {
     internal class ProductsController
     {
-        public ObservableCollection<Category> Categories { get; set; } = new();
-        public ObservableCollection<Product> StoreProducts { get; set; } = new();
+        private AllCategories allCategories = new();
+        private AllProducts allProducts = new();
+
+        public ObservableCollection<Category> Categories
+            => allCategories.Categories;
+
+        public ObservableCollection<Product> Products
+            => allProducts.Products;
+
+        public ObservableCollection<Product> StoreProducts
+        { get; set; } = new();
 
         public ProductsController()
         {
@@ -30,7 +40,6 @@ namespace ListaZakupow.Controllers
                     );
 
                     category.Filename = filename;
-
                     return category;
                 })
                 .OrderBy(category => category.Name);
@@ -43,6 +52,8 @@ namespace ListaZakupow.Controllers
 
         public void LoadProducts()
         {
+            Products.Clear();
+
             foreach (Category category in Categories)
             {
                 category.Products.Clear();
@@ -59,12 +70,13 @@ namespace ListaZakupow.Controllers
                     );
 
                     product.Filename = filename;
-
                     return product;
                 });
 
             foreach (Product product in products)
             {
+                Products.Add(product);
+
                 Category category = Categories
                     .FirstOrDefault(category =>
                         category.Name == product.CategoryName);
@@ -93,10 +105,7 @@ namespace ListaZakupow.Controllers
 
             string json = JsonSerializer.Serialize(category);
 
-            File.WriteAllText(
-                category.Filename,
-                json
-            );
+            File.WriteAllText(category.Filename, json);
 
             Categories.Add(category);
         }
@@ -113,6 +122,8 @@ namespace ListaZakupow.Controllers
 
             SaveProduct(product);
 
+            Products.Add(product);
+
             Category category = Categories
                 .FirstOrDefault(category =>
                     category.Name == product.CategoryName);
@@ -120,7 +131,6 @@ namespace ListaZakupow.Controllers
             if (category != null)
             {
                 category.Products.Add(product);
-
                 SortProducts(category);
             }
         }
@@ -129,17 +139,14 @@ namespace ListaZakupow.Controllers
         {
             string json = JsonSerializer.Serialize(product);
 
-            File.WriteAllText(
-                product.Filename,
-                json
-            );
+            File.WriteAllText(product.Filename, json);
         }
-
 
         public void DeleteProduct(Product product)
         {
             File.Delete(product.Filename);
 
+            Products.Remove(product);
             StoreProducts.Remove(product);
 
             Category category = Categories
@@ -151,7 +158,6 @@ namespace ListaZakupow.Controllers
                 category.Products.Remove(product);
             }
         }
-
 
         public void SortProducts(Product product)
         {
@@ -178,13 +184,11 @@ namespace ListaZakupow.Controllers
 
                 if (currentIndex != i)
                 {
-                    category.Products.Move(
-                        currentIndex,
-                        i
-                    );
+                    category.Products.Move(currentIndex, i);
                 }
             }
         }
+
         public void ShowStoreProducts(string store)
         {
             StoreProducts.Clear();
